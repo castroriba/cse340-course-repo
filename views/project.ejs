@@ -18,10 +18,12 @@
         <p>No categories assigned to this project yet.</p>
     <% } %>
 
-    <p>
-        <a href="/edit-project/<%= project.project_id %>">Edit Project</a> |
-        <a href="/assign-categories/<%= project.project_id %>">Assign Categories</a>
-    </p>
+    <% if (user && user.role_name === 'admin') { %>
+        <p>
+            <a href="/edit-project/<%= project.project_id %>">Edit Project</a> |
+            <a href="/assign-categories/<%= project.project_id %>">Assign Categories</a>
+        </p>
+    <% } %>
 
     <p><a href="/projects">&larr; Back to Service Projects</a></p>
 </div>

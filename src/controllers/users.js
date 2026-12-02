@@ -111,6 +111,13 @@ export const requireRole = (role) => {
   };
 };
 
+export const showDashboardPage = (req, res) => {
+  res.render('dashboard', {
+    title: 'Dashboard',
+    user: req.session.user
+  });
+};
+
 export const showUsersPage = async (req, res, next) => {
   try {
     const users = await getAllUsers();

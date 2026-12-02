@@ -3,7 +3,9 @@
 <div class="container">
     <h2>Organizations</h2>
     <p>Here are the participating community organizations:</p>
-    <p><a href="/new-organization">+ Add a New Organization</a></p>
+    <% if (user && user.role_name === 'admin') { %>
+        <p><a href="/new-organization">+ Add a New Organization</a></p>
+    <% } %>
 
     <div class="org-list" style="display: flex; gap: 20px; margin-top: 20px; flex-wrap: wrap;">
         <% if (organizations && organizations.length > 0) { %>

@@ -1,0 +1,27 @@
+<%- include('partials/header') %>
+
+<section class="dashboard">
+  <h2>Dashboard</h2>
+  <p>Welcome back, <strong><%= user.name %></strong>!</p>
+
+  <div class="user-details">
+    <p><strong>Name:</strong> <%= user.name %></p>
+    <p><strong>Email:</strong> <%= user.email %></p>
+    <p><strong>Role:</strong> <%= user.role_name %></p>
+  </div>
+
+  <div class="dashboard-actions">
+    <h3>Quick Navigation</h3>
+    <ul>
+      <li><a href="/">Home</a></li>
+      <li><a href="/organizations">Organizations</a></li>
+      <li><a href="/projects">Projects</a></li>
+      <li><a href="/categories">Categories</a></li>
+      <% if (user.role_name === 'admin') { %>
+        <li><a href="/users">View Registered Users</a></li>
+      <% } %>
+    </ul>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

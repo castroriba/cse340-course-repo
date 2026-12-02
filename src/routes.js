@@ -6,8 +6,10 @@ import {
     showLoginForm,
     processLoginForm,
     logoutUser,
+    requireLogin,
     requireRole,
-    showUsersPage
+    showUsersPage,
+    showDashboardPage
 } from './controllers/users.js';
 import {
     organizationValidation,
@@ -51,6 +53,9 @@ router.post('/register', processRegisterForm);
 router.get('/login', showLoginForm);
 router.post('/login', processLoginForm);
 router.get('/logout', logoutUser);
+
+// Protected dashboard route
+router.get('/dashboard', requireLogin, showDashboardPage);
 
 // Admin user management route
 router.get('/users', requireRole('admin'), showUsersPage);
