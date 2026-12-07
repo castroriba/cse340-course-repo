@@ -7,6 +7,21 @@
     <p><strong>Location:</strong> <%= project.location %></p>
     <p><strong>Date:</strong> <%= new Date(project.date).toLocaleDateString() %></p>
 
+    <% if (user) { %>
+        <div class="volunteer-actions" style="margin: 16px 0;">
+            <% if (isVolunteering) { %>
+                <p><strong>You are volunteering for this project</strong></p>
+                <form action="/project/<%= project.project_id %>/unvolunteer" method="POST">
+                    <button type="submit">Remove Volunteer</button>
+                </form>
+            <% } else { %>
+                <form action="/project/<%= project.project_id %>/volunteer" method="POST">
+                    <button type="submit">Volunteer for this Project</button>
+                </form>
+            <% } %>
+        </div>
+    <% } %>
+
     <h3>Categories</h3>
     <% if (categories && categories.length > 0) { %>
         <ul>

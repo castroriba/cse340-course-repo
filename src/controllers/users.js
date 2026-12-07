@@ -1,4 +1,5 @@
 import { findUserByEmail, createUser, verifyPassword, getAllUsers } from '../models/users.js';
+import { getProjectsByVolunteerId } from '../models/projects.js';
 
 export const showRegisterForm = (req, res) => {
   res.render('register', { title: 'Register' });
@@ -111,11 +112,17 @@ export const requireRole = (role) => {
   };
 };
 
-export const showDashboardPage = (req, res) => {
-  res.render('dashboard', {
-    title: 'Dashboard',
-    user: req.session.user
-  });
+export const showDashboardPage = async (req, res, next) => {
+  try {
+    const volunteeredProjects = await getProjectsByVolunteerId(req.session.user.user_id);
+    res.render('dashboard', {
+      title: 'Dashboard',
+      user: req.session.user,
+      volunteeredProjects
+    });
+  } catch (err) {
+    next(err);
+  }
 };
 
 export const showUsersPage = async (req, res, next) => {
