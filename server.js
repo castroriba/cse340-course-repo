@@ -14,6 +14,7 @@ const app = express();
 const port = process.env.PORT || 3000;
 const host = '0.0.0.0';
 const NODE_ENV = process.env.NODE_ENV?.toLowerCase() || 'production';
+const isHttps = process.env.RENDER === 'true' || process.env.HTTPS === 'true';
 
 app.set('trust proxy', 1);
 
@@ -30,7 +31,7 @@ app.use(session({
     maxAge: 60 * 60 * 1000, // 1 hour
     httpOnly: true,
     sameSite: 'lax',
-    secure: NODE_ENV === 'production'
+    secure: isHttps
   }
 }));
 

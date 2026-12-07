@@ -22,6 +22,30 @@
       <% } %>
     </ul>
   </div>
+
+  <div class="volunteer-list">
+    <h3>Projects You Are Volunteering For</h3>
+    <% if (volunteeredProjects && volunteeredProjects.length > 0) { %>
+      <ul>
+        <% volunteeredProjects.forEach((proj) => { %>
+          <li class="volunteer-item">
+            <span class="volunteer-project-info">
+              <a href="/project/<%= proj.project_id %>"><%= proj.title %></a>
+              <% if (proj.organization_name) { %>
+                — <span><%= proj.organization_name %></span>
+              <% } %>
+            </span>
+            <form action="/project/<%= proj.project_id %>/unvolunteer" method="POST" class="unvolunteer-form">
+              <input type="hidden" name="returnTo" value="dashboard" />
+              <button type="submit">Remove Volunteer</button>
+            </form>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <p>You have not signed up to volunteer for any projects yet.</p>
+    <% } %>
+  </div>
 </section>
 
 <%- include('partials/footer') %>

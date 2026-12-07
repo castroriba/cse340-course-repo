@@ -1,11 +1,22 @@
 import db from '../db.js';
 
+const runQuery = async (text, params = []) => {
+    try {
+        return await db.query(text, params);
+    } catch (err) {
+        if (err.message && err.message.includes('Connection terminated unexpectedly')) {
+            return await db.query(text, params);
+        }
+        throw err;
+    }
+};
+
 /**
  * Retrieve all service projects with their partner organization name.
  */
 const getAllProjects = async () => {
     const query = `
-        SELECT 
+        SELECT
             p.project_id,
             p.organization_id,
             p.title,
@@ -17,7 +28,7 @@ const getAllProjects = async () => {
         JOIN organizations o ON p.organization_id = o.organization_id
         ORDER BY p.project_date ASC;
     `;
-    const result = await db.query(query);
+    const result = await runQuery(query);
     return result.rows;
 };
 
@@ -38,7 +49,7 @@ const getProjectsByOrganizationId = async (organizationId) => {
         ORDER BY project_date ASC;
     `;
     const queryParams = [organizationId];
-    const result = await db.query(query, queryParams);
+    const result = await runQuery(query, queryParams);
     return result.rows;
 };
 
@@ -62,7 +73,7 @@ const getUpcomingProjects = async (number_of_projects) => {
         LIMIT $1;
     `;
     const queryParams = [number_of_projects];
-    const result = await db.query(query, queryParams);
+    const result = await runQuery(query, queryParams);
     return result.rows;
 };
 
@@ -84,7 +95,7 @@ const getProjectDetails = async (id) => {
         WHERE p.project_id = $1;
     `;
     const queryParams = [id];
-    const result = await db.query(query, queryParams);
+    const result = await runQuery(query, queryParams);
     return result.rows.length > 0 ? result.rows[0] : null;
 };
 
@@ -108,7 +119,7 @@ const getProjectsByCategoryId = async (categoryId) => {
         ORDER BY p.project_date ASC;
     `;
     const queryParams = [categoryId];
-    const result = await db.query(query, queryParams);
+    const result = await runQuery(query, queryParams);
     return result.rows;
 };
 
@@ -122,7 +133,7 @@ const createProject = async (title, description, location, date, organizationId)
         RETURNING project_id;
     `;
     const queryParams = [title, description, location, date, organizationId];
-    const result = await db.query(query, queryParams);
+    const result = await runQuery(query, queryParams);
 
     if (result.rows.length === 0) {
         throw new Error('Failed to create service project');
@@ -142,13 +153,78 @@ const updateProject = async (projectId, title, description, location, date, orga
         RETURNING project_id;
     `;
     const queryParams = [title, description, location, date, organizationId, projectId];
-    const result = await db.query(query, queryParams);
+    const result = await runQuery(query, queryParams);
 
     if (result.rows.length === 0) {
         throw new Error('Service project not found');
     }
 
     return result.rows[0].project_id;
+};
+
+/**
+ * Add a user as a volunteer for a project.
+ */
+const addVolunteerToProject = async (userId, projectId) => {
+    const query = `
+        INSERT INTO project_volunteers (user_id, project_id)
+        VALUES ($1, $2)
+        ON CONFLICT (user_id, project_id) DO NOTHING
+        RETURNING user_id, project_id;
+    `;
+    const result = await runQuery(query, [userId, projectId]);
+    return result.rows.length > 0 ? result.rows[0] : null;
+};
+
+/**
+ * Remove a user as a volunteer from a project.
+ */
+const removeVolunteerFromProject = async (userId, projectId) => {
+    const query = `
+        DELETE FROM project_volunteers
+        WHERE user_id = $1 AND project_id = $2
+        RETURNING user_id, project_id;
+    `;
+    const result = await runQuery(query, [userId, projectId]);
+    return result.rows.length > 0 ? result.rows[0] : null;
+};
+
+/**
+ * Check whether a user is currently volunteering for a project.
+ */
+const isUserVolunteeringForProject = async (userId, projectId) => {
+    if (!userId) return false;
+    const query = `
+        SELECT 1
+        FROM project_volunteers
+        WHERE user_id = $1 AND project_id = $2;
+    `;
+    const result = await runQuery(query, [userId, projectId]);
+    return result.rowCount > 0;
+};
+
+/**
+ * Retrieve all projects a user has volunteered for.
+ */
+const getProjectsByVolunteerId = async (userId) => {
+    const query = `
+        SELECT
+            p.project_id,
+            p.title,
+            p.description,
+            p.location,
+            p.project_date AS date,
+            p.organization_id,
+            o.name AS organization_name,
+            pv.volunteered_at
+        FROM project_volunteers pv
+        JOIN projects p ON pv.project_id = p.project_id
+        JOIN organizations o ON p.organization_id = o.organization_id
+        WHERE pv.user_id = $1
+        ORDER BY p.project_date ASC;
+    `;
+    const result = await runQuery(query, [userId]);
+    return result.rows;
 };
 
 export {
@@ -158,5 +234,9 @@ export {
     getProjectDetails,
     getProjectsByCategoryId,
     createProject,
-    updateProject
+    updateProject,
+    addVolunteerToProject,
+    removeVolunteerFromProject,
+    isUserVolunteeringForProject,
+    getProjectsByVolunteerId
 };
