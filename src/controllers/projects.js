@@ -3,7 +3,10 @@ import {
     getAllProjects,
     getProjectDetails,
     createProject,
-    updateProject
+    updateProject,
+    addVolunteerToProject,
+    removeVolunteerFromProject,
+    isUserVolunteeringForProject
 } from '../models/projects.js';
 import { getCategoriesByProjectId } from '../models/categories.js';
 import { getAllOrganizations } from '../models/organizations.js';
@@ -52,9 +55,13 @@ const showProjectDetailsPage = async (req, res, next) => {
         }
 
         const categories = await getCategoriesByProjectId(projectId);
+        const currentUser = req.session?.user || null;
+        const isVolunteering = currentUser
+            ? await isUserVolunteeringForProject(currentUser.user_id, projectId)
+            : false;
         const title = project.title;
 
-        res.render('project', { title, project, categories });
+        res.render('project', { title, project, categories, currentUser, isVolunteering });
     } catch (err) {
         next(err);
     }
@@ -134,6 +141,31 @@ const processEditProjectForm = async (req, res) => {
     }
 };
 
+const processVolunteerSignup = async (req, res, next) => {
+    try {
+        const userId = req.session.user.user_id;
+        const projectId = req.params.id;
+        await addVolunteerToProject(userId, projectId);
+        req.flash('success', 'You are now volunteering for this project.');
+        return res.redirect(`/project/${projectId}`);
+    } catch (err) {
+        return next(err);
+    }
+};
+
+const processVolunteerRemove = async (req, res, next) => {
+    try {
+        const userId = req.session.user.user_id;
+        const projectId = req.params.id;
+        const returnTo = req.body?.returnTo === 'dashboard' ? '/dashboard' : `/project/${projectId}`;
+        await removeVolunteerFromProject(userId, projectId);
+        req.flash('success', 'You have been removed as a volunteer for this project.');
+        return res.redirect(returnTo);
+    } catch (err) {
+        return next(err);
+    }
+};
+
 export {
     projectValidation,
     showProjectsPage,
@@ -141,5 +173,7 @@ export {
     showNewProjectForm,
     processNewProjectForm,
     showEditProjectForm,
-    processEditProjectForm
+    processEditProjectForm,
+    processVolunteerSignup,
+    processVolunteerRemove
 };
