@@ -1,4 +1,5 @@
 -- Drop existing tables if re-running script
+DROP TABLE IF EXISTS project_volunteers;
 DROP TABLE IF EXISTS project_categories;
 DROP TABLE IF EXISTS categories;
 DROP TABLE IF EXISTS projects;
