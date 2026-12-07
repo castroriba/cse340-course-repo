@@ -37,6 +37,15 @@ CREATE TABLE project_categories (
     PRIMARY KEY (project_id, category_id)
 );
 
+-- 5. Create Project Volunteers Junction Table (W06 Volunteering)
+CREATE TABLE project_volunteers (
+    volunteer_id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL,
+    project_id INT NOT NULL REFERENCES projects(project_id) ON DELETE CASCADE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (user_id, project_id)
+);
+
 -- Seed Organizations (At least 3, with contact_email)
 INSERT INTO organizations (name, description, contact_email, logo_url) VALUES
 ('Eco Action', 'Environmental conservation and park restoration.', 'contact@ecoaction.org', '/images/org1.svg'),
