@@ -216,7 +216,7 @@ const getProjectsByVolunteerId = async (userId) => {
             p.project_date AS date,
             p.organization_id,
             o.name AS organization_name,
-            pv.volunteered_at
+            pv.created_at AS volunteered_at
         FROM project_volunteers pv
         JOIN projects p ON pv.project_id = p.project_id
         JOIN organizations o ON p.organization_id = o.organization_id
